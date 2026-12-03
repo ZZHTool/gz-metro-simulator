@@ -2,6 +2,8 @@ let currentLineKey = "";
 let currentAudio = null;
 let currentAudioButton = null;
 let currentAudioRetry = null;
+let lineHumanAccessReady = false;
+let humanAccessFailureNotified = false;
 
 const dirSelect = document.getElementById('dir-select');
 const stationSelect = document.getElementById('station-select');
@@ -9,6 +11,10 @@ const simTitle = document.getElementById('sim-title');
 const marqueeText = document.getElementById('marquee-text');
 const routeMap = document.getElementById('route-map');
 const daysElement = document.getElementById('stable-days');
+const lineAudioButtons = [...document.querySelectorAll('.button-group button')];
+lineAudioButtons.forEach(button => {
+    button.disabled = true;
+});
 const audioCache = new Map();
 const audioRequests = new Map();
 const AUDIO_CACHE_MAX_ENTRIES = 64;
@@ -30,7 +36,7 @@ function getAudioBlobUrlSync(url) {
     return entry.blobUrl;
 }
 
-const AUDIO_FETCH_TIMEOUT_MS = 10000;
+const AUDIO_FETCH_TIMEOUT_MS = 20000;
 
 function fetchAudioWithToken(url, signal) {
     const audioUrl = new URL(url, window.location.href);
@@ -45,7 +51,11 @@ function fetchAudioWithToken(url, signal) {
         signal
     })
         .then(response => {
-            if (!response.ok) throw new Error(`Token HTTP Error ${response.status}`);
+            if (!response.ok) {
+                const error = new Error(`Token HTTP Error ${response.status}`);
+                error.status = response.status;
+                throw error;
+            }
             return response.json();
         })
         .then(payload => {
@@ -99,13 +109,28 @@ function getAudioBlobUrl(url, signal = null) {
         request.promise = Promise.resolve()
             .then(() => fetchAudioWithToken(url, controller.signal))
             .then(response => {
-                if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
+            if (!response.ok) {
+                const error = new Error(`HTTP Error ${response.status}`);
+                error.status = response.status;
+                throw error;
+            }
                 return response.blob();
             })
             .then(blob => controller.signal.aborted ? null : cacheAudioBlobUrl(url, blob))
             .catch(err => {
                 if (err.name !== 'AbortError') {
                     console.warn(`预加载失败 [${url}]:`, err);
+                }
+                if (err.status === 403 && lineHumanAccessReady) {
+                    lineHumanAccessReady = false;
+                    lineAudioButtons.forEach(button => {
+                        button.disabled = true;
+                    });
+                    stopAudioPlayback();
+                    if (!humanAccessFailureNotified) {
+                        humanAccessFailureNotified = true;
+                        alert('人机验证已失效，音频播放已禁止。请刷新页面并重新验证。');
+                    }
                 }
                 return null;
             })
@@ -153,9 +178,13 @@ function getAudioBlobUrl(url, signal = null) {
 
 
 function getTerminalStation(line, direction) {
-    return direction === 'forward'
-        ? line.stations[line.stations.length - 1]
-        : line.stations[0];
+    const stations = line.isCircle
+        ? (direction === 'outer' ? line.stations_outer : line.stations_inner)
+        : line.stations;
+    const terminalIndex = direction === 'forward' || direction === 'outer'
+        ? stations.length - 1
+        : 0;
+    return stations[terminalIndex];
 }
 
 function getDirectionAudioPath(lineKey, line, direction, isLine11) {
@@ -185,6 +214,14 @@ function getNextStationAudioQueue(lineKey, line, direction, nextStation, isLine1
     return queue;
 }
 
+function getImminentAudioPath(lineKey, line, direction) {
+    if (lineKey === 'line11') {
+        const prefix = direction === 'outer' ? 'outer' : 'inner';
+        return `${prefix}/即将进站.mp3`;
+    }
+    return `${getTerminalStation(line, direction)}/即将进站.mp3`;
+}
+
 function prefetchDirectionAudio() {
     if (prefetchController) {
         prefetchController.abort();
@@ -195,18 +232,19 @@ function prefetchDirectionAudio() {
     if (!stationSelect.value || !currentLineKey) return;
 
     const signal = prefetchController.signal;
+    const line = metroData[currentLineKey];
     const raw = JSON.parse(stationSelect.value);
     const nextStation = raw.next_zh || raw.next;
     if (!nextStation) return;
 
-    const line = metroData[currentLineKey];
-    const directionAudioPath = getDirectionAudioPath(
+    const audioQueue = getNextStationAudioQueue(
         currentLineKey,
         line,
         dirSelect.value,
-        currentLineKey.startsWith('line11')
+        nextStation,
+        currentLineKey === 'line11'
     );
-    if (directionAudioPath) getAudioBlobUrl(directionAudioPath, signal);
+    audioQueue.forEach(path => getAudioBlobUrl(path, signal));
 }
 
 
@@ -258,6 +296,11 @@ function retryAudioFromButton(button) {
 }
 
 function playAudio(srcs, onEndedCallback, retryButton = null, onPlaybackStart = null) {
+    if (!lineHumanAccessReady) {
+        alert('请先完成人机验证，未通过验证无法播放音频。');
+        return;
+    }
+
     if (currentAudioButton !== retryButton) {
         restoreAudioButton(currentAudioButton);
     }
@@ -290,6 +333,7 @@ function playAudio(srcs, onEndedCallback, retryButton = null, onPlaybackStart = 
     const audioQueue = Array.isArray(srcs) ? srcs : [srcs];
     let currentIndex = 0;
     let playbackStarted = false;
+    let lastTrackEnded = false;
     const audio = new Audio();
     audio.preload = "auto";
     currentAudio = audio;
@@ -317,6 +361,18 @@ function playAudio(srcs, onEndedCallback, retryButton = null, onPlaybackStart = 
             restoreAudioButton(retryButton);
             if (currentAudioButton === retryButton) currentAudioButton = null;
             setRouteArrowMoving(false);
+            if (!lastTrackEnded) {
+                if (retryButton) {
+                    retryButton.dataset.audioOriginalText ||= retryButton.textContent;
+                    retryButton.dataset.audioRetry = 'true';
+                    retryButton.textContent = '⚠️ 播放失败，点击重试';
+                    currentAudioRetry = () => playAudio(audioQueue, onEndedCallback, retryButton, onPlaybackStart);
+                    currentAudioButton = retryButton;
+                } else {
+                    console.warn('音频队列未能完整播放:', audioQueue);
+                }
+                return;
+            }
             if (typeof onEndedCallback === 'function') {
                 onEndedCallback();
             }
@@ -326,9 +382,12 @@ function playAudio(srcs, onEndedCallback, retryButton = null, onPlaybackStart = 
         const rawUrl = audioQueue[currentIndex];
         let trackHandled = false;
 
-        const advanceTrack = () => {
+        const advanceTrack = (trackEnded = false) => {
             if (trackHandled || thisToken !== currentPlayToken) return;
             trackHandled = true;
+            if (trackEnded && currentIndex === audioQueue.length - 1) {
+                lastTrackEnded = true;
+            }
             currentAudioRetry = null;
             if (retryButton) delete retryButton.dataset.audioRetry;
             audio.onended = null;
@@ -337,7 +396,7 @@ function playAudio(srcs, onEndedCallback, retryButton = null, onPlaybackStart = 
             playCurrent();
         };
 
-        audio.onended = advanceTrack;
+        audio.onended = () => advanceTrack(true);
         audio.onplaying = notifyPlaybackStarted;
         audio.onerror = () => {
             if (trackHandled || thisToken !== currentPlayToken) return;
@@ -434,6 +493,8 @@ function stopAudioPlayback() {
     setRouteArrowMoving(false);
 }
 
+window.addEventListener('pagehide', stopAudioPlayback);
+
 function detectLineFromUrl() {
     const path = window.location.pathname;
     const match = path.match(/\/([^\/]+)\/[^\/]*$/);
@@ -457,7 +518,7 @@ function initBackButton() {
 
 function initSimulator(lineKey) {
     currentLineKey = lineKey;
-    if (!['line1', 'line2', 'line3_tianhe', 'line3_airport', 'line5', 'line7', 'line11', 'line13', 'line18'].includes(lineKey)) {
+    if (!['line1', 'line2', 'line3_tianhe', 'line3_airport', 'line5', 'line7', 'line11', 'line13', 'line18', 'GuangfoLine'].includes(lineKey)) {
         alert('当前线路音频正在录入中，敬请期待！');
     }
     const line = metroData[lineKey];
@@ -511,7 +572,11 @@ function initSimulator(lineKey) {
     updateStations();
     renderRouteMap();
     updateLED("欢迎乘坐广州地铁！ Welcome to Guangzhou Metro! ");
-    prefetchDirectionAudio();
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(prefetchDirectionAudio, { timeout: 2000 });
+    } else {
+        window.setTimeout(prefetchDirectionAudio, 500);
+    }
 }
 
 function updateStations() {
@@ -602,11 +667,7 @@ function renderRouteMap() {
     const direction = dirSelect.value;
     const line = metroData[currentLineKey];
 
-    if (currentLineKey === 'GuangfoLine') {
-        routeMap.style.removeProperty('--line-color');
-    } else {
-        routeMap.style.setProperty('--line-color', line.color);
-    }
+    routeMap.style.setProperty('--line-color', line.color);
 
     let stationList = [];
     if (line.isCircle) {
@@ -862,7 +923,6 @@ function showSelectedStationLED() {
     showThisStationLED(stationZh, station.current_en || stationZh);
 }
 
-// 监听下拉菜单改变事件
 stationSelect.addEventListener('change', () => {
     stopAudioPlayback();
     updateActiveMapNodes(stationSelect.selectedIndex);
@@ -944,6 +1004,32 @@ function showThisStationLED(stationZh, stationEn) {
     updateLED(fullText);
 }
 
+function advanceAfterStationAnnouncement(stationZh, stationEn) {
+    if (stationSelect.selectedIndex < stationSelect.options.length - 1) {
+        stationSelect.selectedIndex += 1;
+        stationSelect.dispatchEvent(new Event('change'));
+
+        const newRaw = JSON.parse(stationSelect.value);
+        const this_zh = newRaw.current_zh || newRaw.current;
+        const this_en = newRaw.current_en || this_zh;
+        showThisStationLED(this_zh, this_en);
+    } else {
+        showThisStationLED(stationZh, stationEn);
+    }
+}
+
+document.getElementById('btn-imminent-arrival').addEventListener('click', (event) => {
+    const button = event.currentTarget;
+    if (retryAudioFromButton(button) || stopAudioFromButton(button) || isAudioButtonLoading(button)) return;
+    if (!stationSelect.value || !currentLineKey) return;
+
+    const line = metroData[currentLineKey];
+    setAudioButtonLoading(button);
+
+    const audioPath = getImminentAudioPath(currentLineKey, line, dirSelect.value);
+    playAudio([audioPath], () => {}, button);
+});
+
 document.getElementById('btn-next-station').addEventListener('click', (event) => {
     const button = event.currentTarget;
     if (retryAudioFromButton(button) || stopAudioFromButton(button) || isAudioButtonLoading(button)) return;
@@ -961,7 +1047,7 @@ document.getElementById('btn-next-station').addEventListener('click', (event) =>
     let transferZh = transfer ? `，可换乘${transfer}` : "";
     const transferEn = transfer ? getTransferEnglish(transfer) : "";
     let destinationText = "";
-    if (currentLineKey === 'line13') {
+    if (currentLineKey === 'line13' || currentLineKey === 'line7') {
         const terminalIndex = dirSelect.value === "backward" ? 0 : line.stations.length - 1;
         const terminalZh = line.stations[terminalIndex];
         const terminalEn = line.stations_en && line.stations_en[terminalIndex] || terminalZh;
@@ -973,19 +1059,7 @@ document.getElementById('btn-next-station').addEventListener('click', (event) =>
     setAudioButtonLoading(button);
     updateLED('');
 
-    const onAudioEnded = () => {
-        if (stationSelect.selectedIndex < stationSelect.options.length - 1) {
-            stationSelect.selectedIndex += 1;
-            stationSelect.dispatchEvent(new Event('change'));
-
-            const newRaw = JSON.parse(stationSelect.value);
-            const this_zh = newRaw.current_zh || newRaw.current;
-            const this_en = newRaw.current_en || this_zh;
-            showThisStationLED(this_zh, this_en);
-        } else {
-            showThisStationLED(next_zh, next_en);
-        }
-    };
+    const onAudioEnded = () => advanceAfterStationAnnouncement(next_zh, next_en);
 
     const audioQueue = getNextStationAudioQueue(
         currentLineKey,
@@ -1007,11 +1081,24 @@ function updateRunningDays() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const autoLineKey = detectLineFromUrl();
-    initSimulator(autoLineKey);
     initBackButton();
     autoScaleContainer();
     updateRunningDays();
+
+    const isHomePage = window.location.pathname === '/' || /^\/index\.html$/i.test(window.location.pathname);
+    if (isHomePage) return;
+
+    window.requestTurnstileAccess('line_enter', { force: true })
+        .then(() => {
+            lineHumanAccessReady = true;
+            lineAudioButtons.forEach(button => {
+                button.disabled = false;
+            });
+            initSimulator(detectLineFromUrl());
+        })
+        .catch(error => {
+            console.error('线路人机验证失败。', error);
+        });
 });
 
 document.addEventListener('contextmenu', (event) => {
@@ -1118,3 +1205,16 @@ window.addEventListener('resize', () => {
         routeMapResizeTimer = null;
     }, 100);
 });
+
+document.addEventListener('site-footer:ready', () => {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', autoScaleContainer, { once: true });
+        return;
+    }
+
+    autoScaleContainer();
+});
+
+const sharedFooterScript = document.createElement('script');
+sharedFooterScript.src = new URL('footer.js', document.currentScript.src).href;
+document.body.append(sharedFooterScript);
