@@ -15,28 +15,33 @@ const lineNetworkZoomLevel = document.getElementById('line-network-zoom-level');
 const btnLineNetworkZoomIn = document.getElementById('btn-line-network-zoom-in');
 const btnLineNetworkZoomOut = document.getElementById('btn-line-network-zoom-out');
 const btnLineNetworkZoomReset = document.getElementById('btn-line-network-zoom-reset');
+const backupSiteDialog = document.getElementById('backup-site-dialog');
+const btnBackupSiteMain = document.getElementById('btn-backup-site-main');
+const btnBackupSiteStay = document.getElementById('btn-backup-site-stay');
 const daysElement = document.getElementById('stable-days');
+
+if (btnBackupSiteMain) {
+    btnBackupSiteMain.addEventListener('click', () => {
+        window.location.assign('https://gzmetro.ccwu.cc/');
+    });
+}
+
+if (btnBackupSiteStay && backupSiteDialog) {
+    btnBackupSiteStay.addEventListener('click', () => backupSiteDialog.close());
+}
+
 function renderLineGrid() {
     lineGrid.innerHTML = '';
-
-    // 图片中处于灰色状态的线路（如需全部显示彩色，将此数组清空即可：const grayLinesInImage = [];）
-    const grayLinesInImage = [
-        'line4', 'line6', 'line7', 'line8', 'line9',
-        'line11', 'line13', 'line14', 'line14_branch',
-        'line18', 'line21', 'GuangfoLine'
-    ];
 
     for (const [lineKey, lineInfo] of Object.entries(metroData)) {
         const card = document.createElement('div');
         card.className = 'line-card';
 
-        // 严格匹配图片颜色（灰色状态或官方线路色）
-        const isGray = grayLinesInImage.includes(lineKey);
-        card.style.backgroundColor = isGray ? '#7e8083' : lineInfo.color;
-        card.style.color = isGray ? '#ffffff' : lineInfo.textColor;
+        const isOpen = lineInfo.isOpen === true;
+        card.style.backgroundColor = isOpen ? lineInfo.color : '#7e8083';
+        card.style.color = isOpen ? lineInfo.textColor : '#ffffff';
 
         const name = lineInfo.name || '';
-        // 提取括号中的交路备注，例如 "(主线)"、"(支线)"、"西段"、"东段"
         let subTag = '';
         const bracketMatch = name.match(/[（(]([^）)]+)[）)]/);
         if (bracketMatch) {
@@ -47,7 +52,6 @@ function renderLineGrid() {
             subTag = '东段';
         }
 
-        // 匹配数字线路，如 "1号线"、"12号线西段"
         const numMatch = name.match(/^(\d+)号线/);
 
         if (numMatch) {
@@ -98,6 +102,7 @@ if (btnAbout && portalView && aboutView) {
     btnAbout.addEventListener("click", () => {
         portalView.classList.remove("active");
         aboutView.classList.add("active");
+        window.scrollTo(0, 0);
         const footer = document.querySelector('.site-footer');
         if (footer) {
             footer.style.display = 'none';
@@ -124,6 +129,7 @@ if (btnLineNetwork && portalView && lineNetworkView) {
     btnLineNetwork.addEventListener("click", () => {
         portalView.classList.remove("active");
         lineNetworkView.classList.add("active");
+        window.scrollTo(0, 0);
         const footer = document.querySelector('.site-footer');
         if (footer) {
             footer.style.display = 'none';
@@ -339,6 +345,18 @@ const pageLoader = document.getElementById('page-loader');
 const siteFooter = document.querySelector('.site-footer');
 let hasEnteredHomepage = false;
 
+function showBackupSiteNotice() {
+    const isHomePage = window.location.pathname === '/' || /^\/index\.html$/i.test(window.location.pathname);
+    if (window.location.hostname.toLowerCase() !== 'gzmetro.bbroot.com'
+        || !isHomePage
+        || !backupSiteDialog
+        || backupSiteDialog.open) {
+        return;
+    }
+
+    backupSiteDialog.showModal();
+}
+
 function enterHomepage() {
     if (hasEnteredHomepage) return;
     hasEnteredHomepage = true;
@@ -355,6 +373,8 @@ function enterHomepage() {
         siteFooter.style.display = 'block';
         requestAnimationFrame(() => siteFooter.classList.add('fade-in'));
     }
+
+    showBackupSiteNotice();
 }
 
 function startPageEntry() {
