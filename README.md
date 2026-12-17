@@ -9,9 +9,18 @@
 > - 主站：[https://gzmetro.ccwu.cc](https://gzmetro.ccwu.cc)
 > - 备用链接：[https://gzmetro.bbroot.com](https://gzmetro.bbroot.com)
 
-<a href="https://gzmetro.bbroot.com" target="_blank">
-  <img width="1258" height="581" alt="广州地铁报站模拟器界面预览" src="https://github.com/user-attachments/assets/209a8fc5-0e0b-497f-adf5-3d047e0b1105" />
-</a>
+---
+
+## 界面预览
+
+### 首页与线路总览
+![首页与线路总览](desktop-screenshot.png)
+
+### 线路报站与动态路线图（3 号线主线）
+![线路报站与动态路线图](line-screenshot.png)
+
+### 站台 / 站厅与应急广播面板
+![站台与应急广播面板](emergency-screenshot.png)
 
 ---
 
@@ -42,10 +51,21 @@
 - **核对线路与站点数据**：修正站点名称、换乘信息、区间与主题色。
 - **优化界面与体验**：改进动态路线图、LED 效果或移动端交互细节。
 
-如有建议、问题反馈或素材投稿，欢迎提交 Issue / PR，或发送邮件至 **zzh19526308283@outlook.com**。
+如有建议、问题反馈或素材投稿，欢迎前往意见反馈通道 **feedback.gzmetro.bbroot.com**，或发送邮件至 **zzh19526308283@outlook.com**。
+
+## 关于作者
+
+- **作者**：ZZH（独立开发者 · 高中生）
+- **简介**：利用课余时间从零编写并持续维护「广州地铁报站模拟器」，希望让同好无需下载复杂客户端，打开浏览器就能体验三语报站与多场景广播。
+- **零成本支持**：本项目不接受金钱捐赠。去 GitHub 点颗 Star、在 Bilibili 给个三连，或反馈站点勘误与音频素材，就是最大的支持。
+- **相关链接**：
+  - [GitHub](https://github.com/ZZHTool/gz-metro-simulator)
+  - [Gitee](https://gitee.com/zzh0327zzh/gz-metro-simulator)
+  - [Bilibili](https://space.bilibili.com/3546655446010320)
+  - 联系邮箱：zzh19526308283@outlook.com
 
 ## 免责声明
 
-本项目为个人非商业开源项目，仅供学习、研究及交流使用[cite: 1]。
+本项目为个人非商业开源项目，仅供学习、研究及交流使用。
 
-项目所用广播音频由开发者 ZZH 录制或来源于网络同好（如 [@红茶w](https://space.bilibili.com/9033373)），与广州地铁集团有限公司无任何关联[cite: 1]。广州地铁的名称、标识及相关商标权归其原权利人所有；如权利人认为相关内容存在侵权，请通过邮件联系作者处理。
+项目所用广播音频由开发者[ZZH](https://space.bilibili.com/3546655446010320)录制或来源于网络同好（如 [@红茶w](https://space.bilibili.com/9033373)），与广州地铁集团有限公司无任何关联。广州地铁的名称、标识及相关商标权归其原权利人所有；如权利人认为相关内容存在侵权，请通过邮件联系作者处理。
