@@ -6,7 +6,7 @@
 一款基于纯前端（HTML5 / CSS3 / JavaScript）开发的**广州地铁报站模拟器**，免下载、打开浏览器即可体验。支持粤、普、英三语报站模拟、动态路线图交互、LED 走字屏显示，以及站台广播、站厅广播与应急广播场景。
 
 > **在线体验**
-> - 主站：[https://gzmetro.ccwu.cc](https://gzmetro.ccwu.cc)[cite: 1]
+> - 主站：[https://gzmetro.ccwu.cc](https://gzmetro.ccwu.cc)
 > - 备用链接：[https://gzmetro.bbroot.com](https://gzmetro.bbroot.com)
 
 <a href="https://gzmetro.bbroot.com" target="_blank">
