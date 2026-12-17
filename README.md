@@ -1,45 +1,51 @@
-# 🚇 广州地铁报站模拟器 | Guangzhou Metro Announcement Simulator
+# 广州地铁报站模拟器 | Guangzhou Metro Announcement Simulator
 
 [![GitHub stars](https://img.shields.io/github/stars/zzhtool/gz-metro-simulator.svg)](https://github.com/zzhtool/gz-metro-simulator/stargazers)
 [![License](https://img.shields.io/github/license/zzhtool/gz-metro-simulator.svg)](LICENSE)
 
-一款基于纯前端（HTML5 / CSS3 / JavaScript）开发的**广州地铁报站模拟器**。专为地铁爱好者打造，还原广州地铁列车广播与 LED 显示屏滚动效果！
+一款基于纯前端（HTML5 / CSS3 / JavaScript）开发的**广州地铁报站模拟器**，免下载、打开浏览器即可体验。支持粤、普、英三语报站模拟、动态路线图交互、LED 走字屏显示，以及站台广播、站厅广播与应急广播场景。
 
-> 📢 **免下载，即点即用！** 完美适配手机端与电脑端。
-> 👉 **[点击立即在线体验 🔗](https://gzmetro.ccwu.cc)**
-> 👉 [备用链接](https://gzmetro.bbroot.com)
-[<img width="1258" height="581" alt="image" src="https://github.com/user-attachments/assets/209a8fc5-0e0b-497f-adf5-3d047e0b1105" herf="https://gzmetro.netlify.app"/>](https://gzmetro.bbroot.com)
+> **在线体验**
+> - 主站：[https://gzmetro.ccwu.cc](https://gzmetro.ccwu.cc)[cite: 1]
+> - 备用链接：[https://gzmetro.bbroot.com](https://gzmetro.bbroot.com)
 
+<a href="https://gzmetro.bbroot.com" target="_blank">
+  <img width="1258" height="581" alt="广州地铁报站模拟器界面预览" src="https://github.com/user-attachments/assets/209a8fc5-0e0b-497f-adf5-3d047e0b1105" />
+</a>
 
 ---
-## ✨ 项目特色 (Features)
 
-- ⚡ **无框架依赖**：采用原生 HTML5, CSS3, JavaScript (Vanilla JS) 开发，页面轻量，极速秒开。
-- 📢 **高保真广播模拟**：支持粤语、普通话、英语三语报站广播模拟，最大程度还原真实听感。
-- 📺 **LED 点阵模拟**：高仿车门上方 LED 滚动屏，搭配定制化电子显示屏字体与扫光特效。
-- 🗺️ **动态交互式路线图**：支持点击站点直接定位，显示高亮轨道，支持单双向、支线切换。
-- 📱 **完美响应式适配**：对 PC 端和移动端全面做自适应排版，在手机浏览器中体验同样出众。
+## v2.8 更新亮点
 
+- **自动播放下一站**：可在“选项”中开启，每站播报结束后间隔 **3 秒** 自动播报下一站，支持随时停止。
+- **多场景与多线路持续扩充**：涵盖主力线路及站台、站厅与应急广播场景，适合同好浏览线路、听报站与体验交互[cite: 1]。
 
-## 🛠️ 技术栈 (Tech Stack)
+## 核心特性
 
-- **Markup & Layout**: HTML5, CSS3 (CSS Grid, Flexbox)
-- **Scripting**: Native JavaScript (ES6+)
-- **Font**: 定制化数码管/点阵字体 (FZXS)
-- **Audio**：HTML5 Audio API
+- **纯前端免下载**：采用原生 HTML5、CSS3 与 JavaScript 开发，无重型框架依赖，适配电脑与手机屏幕。
+- **三语广播模拟**：支持粤语、普通话、英语报站与关门提示音等音频播控。
+- **LED 走字屏显示**：模拟车门上方 LED 点阵滚动字幕与换乘、到站提示。
+- **动态路线图**：支持运行方向、交路切换与站点定位、换乘信息查看。
+- **多元广播场景**：除车内报站外，还收录了部分站台、站厅及应急广播内容[cite: 1]。
 
-## 🤝 贡献与反馈 (Contribution)
-欢迎广大地铁爱好者和开发者一起完善本项目！
-你可以帮助我们：
-🎤 完善音频资源：提供或补全缺失的广州地铁各线路三语报站音频。
-🗺️ 更新线路数据：完善、修正线路颜色和站点信息。
-🎨 UI 界面调优：提升LED模拟效果或车内路线图交互手感。
+## 技术栈
 
-欢迎通过邮件(zzh19526308283@outlook.com)与作者联系。
+- **前端结构与样式**：HTML5、CSS3（Grid / Flexbox / 动画）
+- **交互逻辑**：原生 JavaScript（ES6+）
+- **音频与显示**：Web Audio / HTML5 Audio API、点阵/定制字体效果[cite: 1]
 
-## ⚖️ 免责声明
-本项目为个人非商业性质的兴趣项目，仅供学习、研究及交流使用。
+## 参与贡献与反馈
 
-模拟器中所使用的地铁广播音频版权ZZH所有（部分音频源自[@红茶w](https://space.bilibili.com/9033373)），与广州地铁集团有限公司（Guangzhou Metro Group Co., Ltd.）无任何关联。
+欢迎地铁爱好者与前端开发者一起完善这个项目，你可以通过以下方式参与：
 
-广州地铁的名称、Logo 标识及相关注册商标权归其原权利人所有。如权利人认为本项目构成侵权，请通过邮件联系我，我们会在第一时间下架或修改相关内容。
+- **补充音频素材**：录制或补全缺失的线路、站点与场景广播音频。
+- **核对线路与站点数据**：修正站点名称、换乘信息、区间与主题色。
+- **优化界面与体验**：改进动态路线图、LED 效果或移动端交互细节[cite: 1]。
+
+如有建议、问题反馈或素材投稿，欢迎提交 Issue / PR，或发送邮件至 **zzh19526308283@outlook.com**[cite: 1]。
+
+## 免责声明
+
+本项目为个人非商业开源项目，仅供学习、研究及交流使用[cite: 1]。
+
+项目所用广播音频由开发者 ZZH 录制或来源于网络同好（如 [@红茶w](https://space.bilibili.com/9033373)），与广州地铁集团有限公司无任何关联[cite: 1]。广州地铁的名称、标识及相关商标权归其原权利人所有；如权利人认为相关内容存在侵权，请通过邮件联系作者处理[cite: 1]。
