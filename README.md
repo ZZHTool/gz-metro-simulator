@@ -51,7 +51,7 @@
 - **核对线路与站点数据**：修正站点名称、换乘信息、区间与主题色。
 - **优化界面与体验**：改进动态路线图、LED 效果或移动端交互细节。
 
-如有建议、问题反馈或素材投稿，欢迎前往意见反馈通道 **feedback.gzmetro.bbroot.com**，或发送邮件至 **zzh19526308283@outlook.com**。
+如有建议、问题反馈或素材投稿，欢迎前往意见反馈通道 [**feedback.gzmetro.bbroot.com**](https://feedback.gzmetro.bbroot.com)，或发送邮件至 **zzh19526308283@outlook.com**。
 
 ## 关于作者
 
