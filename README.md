@@ -14,7 +14,7 @@
 ## 界面预览
 
 ### 首页与线路总览
-![首页与线路总览](desktop-screenshot.png)
+![首页与线路总览](home-screenshot.png)
 
 ### 线路报站与动态路线图（3 号线主线）
 ![线路报站与动态路线图](line-screenshot.png)
